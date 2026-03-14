@@ -4,6 +4,7 @@ import '../services/api_service.dart';
 import '../models/models.dart';
 import 'login_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../services/theme_provider.dart';
 
 class InternDashboard extends StatefulWidget {
   final String empId;
@@ -36,19 +37,31 @@ class _InternDashboardState extends State<InternDashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[100],
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: const Text('Intern Dashboard'),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 1,
         actions: [
+
+          // 🌙 Dark Mode Toggle
+          IconButton(
+            icon: Icon(
+              context.watch<ThemeProvider>().isDarkMode
+                  ? Icons.light_mode
+                  : Icons.dark_mode,
+            ),
+            onPressed: () {
+              context.read<ThemeProvider>().toggleTheme();
+            },
+          ),
+
+          // Logout button
           IconButton(
             icon: const Icon(Icons.logout, color: Colors.red),
             onPressed: () async {
-              // 1. Call API Logout
               await Provider.of<ApiService>(context, listen: false).logout();
 
-              // 2. Clear Local Storage (THIS IS THE FIX)
               final prefs = await SharedPreferences.getInstance();
               await prefs.remove('emp_id');
               await prefs.remove('role');
@@ -59,7 +72,7 @@ class _InternDashboardState extends State<InternDashboard> {
                 );
               }
             },
-          )
+          ),
         ],
       ),
       body: RefreshIndicator(
@@ -93,7 +106,9 @@ class _InternDashboardState extends State<InternDashboard> {
         final intern = snapshot.data!;
         return Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Theme.of(context).colorScheme.surfaceContainerHighest
+                : Colors.white,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, spreadRadius: 1)],
           ),
@@ -129,8 +144,22 @@ class _InternDashboardState extends State<InternDashboard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontWeight: FontWeight.w600, color: Colors.black87)),
-          Expanded(child: Text(value, textAlign: TextAlign.right, style: const TextStyle(color: Colors.black54))),
+          Text(
+            label,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -147,7 +176,9 @@ class _InternDashboardState extends State<InternDashboard> {
 
         return Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Theme.of(context).colorScheme.surfaceContainerHighest
+                : Colors.white,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, spreadRadius: 1)],
           ),
@@ -177,7 +208,9 @@ class _InternDashboardState extends State<InternDashboard> {
 
         return Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Theme.of(context).colorScheme.surfaceContainerHighest
+                : Colors.white,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, spreadRadius: 1)],
           ),
