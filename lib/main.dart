@@ -6,6 +6,7 @@ import 'screens/login_screen.dart';
 import 'screens/intern_dashboard.dart';
 import 'screens/admin_dashboard.dart';
 import 'screens/subadmin_dashboard.dart';
+import 'services/theme_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,6 +24,7 @@ void main() async {
     MultiProvider(
       providers: [
         Provider<ApiService>.value(value: apiService),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
       child: AttendanceApp(
         initialEmpId: savedEmpId,
@@ -47,6 +49,17 @@ class AttendanceApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
       ),
+
+      darkTheme: ThemeData(
+        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.blue,
+          brightness: Brightness.dark,
+        ),
+        useMaterial3: true,
+      ),
+
+      themeMode: context.watch<ThemeProvider>().themeMode,
       // 3. Decide which screen to show based on saved data
       home: _getInitialScreen(),
     );

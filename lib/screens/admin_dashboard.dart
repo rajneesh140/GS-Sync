@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../services/api_service.dart';
 import '../models/models.dart';
 import 'login_screen.dart';
+import '../services/theme_provider.dart';
 
 class AdminDashboard extends StatefulWidget {
   const AdminDashboard({super.key});
@@ -57,13 +58,30 @@ class _AdminDashboardState extends State<AdminDashboard> {
       appBar: AppBar(
         title: const Text('Admin Panel'),
         actions: [
+
+          // 🌙 Dark Mode Toggle
+          IconButton(
+            icon: Icon(
+              context.watch<ThemeProvider>().isDarkMode
+                  ? Icons.light_mode
+                  : Icons.dark_mode,
+            ),
+            onPressed: () {
+              context.read<ThemeProvider>().toggleTheme();
+            },
+          ),
+
+          // Logout button
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {
               await Provider.of<ApiService>(context, listen: false).logout();
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreen()));
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginScreen()),
+              );
             },
-          )
+          ),
         ],
       ),
       body: Column(
@@ -72,7 +90,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 2)],
             ),
             child: Row(
@@ -132,8 +150,8 @@ class _AdminDashboardState extends State<AdminDashboard> {
               child: Column(
                 children: [
                   Container(
-                    color: Colors.white,
-                    child: const TabBar(
+                    color: Theme.of(context).colorScheme.surface,
+                    child: TabBar(
                       labelColor: Colors.blue,
                       unselectedLabelColor: Colors.grey,
                       indicatorColor: Colors.blue,
@@ -187,7 +205,13 @@ class _AdminDashboardState extends State<AdminDashboard> {
             borderRadius: BorderRadius.circular(10),
             side: item.isActive ? const BorderSide(color: Colors.green, width: 1.5) : BorderSide.none,
           ),
-          color: isPresent ? Colors.white : Colors.red[50],
+          color: isPresent
+              ? (Theme.of(context).brightness == Brightness.dark
+              ? Theme.of(context).colorScheme.surfaceContainerHighest
+              : Colors.white)
+              : (Theme.of(context).brightness == Brightness.dark
+              ? Theme.of(context).colorScheme.surfaceContainerHighest
+              : Colors.red.shade100),
           child: ListTile(
             title: Row(
               children: [
@@ -214,7 +238,11 @@ class _AdminDashboardState extends State<AdminDashboard> {
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
-                color: isPresent ? (item.isActive ? Colors.green : Colors.black87) : Colors.red,
+                color: isPresent
+                    ? (item.isActive
+                    ? Colors.green
+                    : Theme.of(context).colorScheme.onSurface)
+                    : Colors.red,
               ),
             ),
           ),
